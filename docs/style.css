@@ -1,0 +1,128 @@
+/* 講義共用樣式：參考 Prime 1 Studio 官網的氣質
+   白色細頂欄 + 大寫小字導覽 + 黑色大區塊 + 留白與細線 */
+:root {
+  --black: #0b0b0c;
+  --ink: #1a1a1a;
+  --gray: #666;
+  --line: #e2e2e2;
+  --line-dark: #2a2a2c;
+  --paper: #fff;
+  --accent: #c8102e;
+  --code-bg: #111214;
+  --max: 1080px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  font-family: Roboto, "Noto Sans TC", "Noto Sans JP", -apple-system, "Microsoft JhengHei", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.85;
+  font-size: 16px;
+}
+a { color: inherit; }
+
+/* ---------- 頂欄 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1280px; margin: 0 auto; padding: 0 32px;
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+}
+.brand { font-weight: 700; letter-spacing: .28em; font-size: 14px; text-decoration: none; text-transform: uppercase; }
+.brand b { color: var(--accent); }
+.topnav { display: flex; gap: 28px; }
+.topnav a {
+  text-decoration: none; font-size: 12px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+}
+.topnav a:hover { color: var(--accent); }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--black); color: #fff; text-align: center;
+  padding: 120px 24px 110px;
+  background-image: radial-gradient(ellipse at 50% 0%, #2a0a10 0%, var(--black) 62%);
+}
+.hero .eyebrow { letter-spacing: .4em; font-size: 12px; color: #aaa; text-transform: uppercase; }
+.hero h1 { font-size: clamp(34px, 6vw, 64px); font-weight: 300; letter-spacing: .08em; margin: 18px 0 14px; line-height: 1.25; }
+.hero p { color: #bbb; max-width: 620px; margin: 0 auto; }
+.hero .rule { width: 56px; height: 2px; background: var(--accent); margin: 34px auto 0; }
+
+/* ---------- 版面 ---------- */
+main { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+section { padding: 84px 0 28px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.step-no { font-size: 12px; letter-spacing: .35em; color: var(--accent); font-weight: 500; text-transform: uppercase; }
+h2 { font-size: 30px; font-weight: 500; letter-spacing: .04em; margin: 8px 0 20px; }
+h3 { font-size: 18px; font-weight: 500; margin: 36px 0 8px; letter-spacing: .03em; }
+p { margin: 0 0 16px; }
+li { margin-bottom: 6px; }
+.lead { color: var(--gray); font-size: 17px; max-width: 760px; }
+
+/* ---------- 程式碼 ---------- */
+pre {
+  background: var(--code-bg); color: #e9e9ea; padding: 18px 22px;
+  border-radius: 2px; overflow-x: auto; font-size: 14px; line-height: 1.7;
+  border-left: 3px solid var(--accent); margin: 16px 0 24px;
+}
+code { font-family: Consolas, "Cascadia Mono", monospace; }
+p code, li code, td code {
+  background: #f0f0f0; padding: 2px 6px; border-radius: 2px; font-size: .9em;
+}
+pre .c { color: #7d8590; }
+
+/* ---------- 區塊元件 ---------- */
+.card {
+  border: 1px solid var(--line); padding: 24px 28px; margin: 24px 0; background: #fafafa;
+}
+.card h4, .task h4 {
+  margin: 0 0 10px; font-size: 12px; letter-spacing: .25em; text-transform: uppercase; font-weight: 700;
+}
+.task { background: var(--black); color: #f2f2f2; padding: 28px 32px; margin: 28px 0; }
+.task h4 { color: var(--accent); }
+.task p, .task li { color: #ddd; }
+.task code { background: #25262a !important; color: #fff; }
+.warn { border-left: 3px solid var(--accent); background: #fff5f6; padding: 16px 22px; margin: 24px 0; }
+.warn strong { color: var(--accent); }
+
+details {
+  border: 1px solid var(--line); margin: 12px 0; background: #fff; color: var(--ink);
+}
+.task details { background: #17181b; border-color: var(--line-dark); }
+summary {
+  cursor: pointer; padding: 12px 18px; font-size: 13px; letter-spacing: .14em;
+  text-transform: uppercase; font-weight: 500; list-style: none;
+}
+summary::before { content: "＋ "; color: var(--accent); }
+details[open] summary::before { content: "－ "; }
+details > div { padding: 4px 22px 16px; }
+.task details > div p, .task details > div li { color: #ddd; }
+
+table { width: 100%; border-collapse: collapse; margin: 20px 0 28px; font-size: 15px; }
+th { text-align: left; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding: 10px 12px; }
+td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+.flow { display: flex; align-items: stretch; gap: 0; margin: 28px 0; flex-wrap: wrap; }
+.flow > div {
+  flex: 1 1 200px; border: 1px solid var(--line); padding: 20px; text-align: center; background: #fff;
+}
+.flow > div small { display: block; color: var(--gray); letter-spacing: .15em; text-transform: uppercase; font-size: 11px; margin-bottom: 6px; }
+.flow > div b { font-size: 18px; font-weight: 500; }
+.flow > .arrow { flex: 0 0 44px; border: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 22px; padding: 0; background: none; }
+
+.checklist { list-style: none; padding: 0; }
+.checklist li { padding-left: 30px; position: relative; }
+.checklist li::before { content: "□"; position: absolute; left: 0; color: var(--accent); }
+
+footer { background: var(--black); color: #888; text-align: center; padding: 56px 24px; margin-top: 80px; font-size: 13px; letter-spacing: .12em; }
+footer a { color: #fff; }
+
+@media (max-width: 720px) {
+  .topnav { display: none; }
+  main { padding: 0 20px; }
+  .flow > .arrow { flex-basis: 100%; transform: rotate(90deg); height: 30px; }
+}

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 0 週｜Git 存檔入門 — TF Collection 講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">TF <b>/</b> Collection</a>
+    <nav class="topnav">
+      <a href="#what">Git 是什麼</a>
+      <a href="#s1">1 看狀態</a>
+      <a href="#s2">2 確認身分</a>
+      <a href="#s3">3 第一次存檔</a>
+      <a href="#s4">4 保護金鑰</a>
+      <a href="#s5">5 上傳</a>
+      <a href="#cheat">指令總表</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Week 00 · Git</div>
+  <h1>Git 存檔入門</h1>
+  <p>Git 就是「幫你的專案存檔」的工具。這份講義直接給你指令，照著打，每一步都告訴你在幹嘛、會看到什麼。</p>
+  <div class="rule"></div>
+</div>
+
+<main>
+
+<!-- ========== Git 是什麼 ========== -->
+<section id="what">
+  <div class="step-no">開始之前</div>
+  <h2>Git 是什麼？一句話講完</h2>
+  <p class="lead">Git = 遊戲的「存檔點」。你可以隨時存檔，之後想回到任何一個存檔點都可以，還能看到每次存檔改了什麼。</p>
+
+  <h3>為什麼你需要它</h3>
+  <p>以後你會讓 AI 幫你改程式。AI 一次可能改十幾個檔案。有存檔點，改壞了你就能退回去；沒有的話，你只能硬著頭皮修。</p>
+
+  <h3>三個你一定要記的詞</h3>
+  <table>
+    <thead><tr><th>詞</th><th>白話意思</th><th>用收藏來比喻</th></tr></thead>
+    <tbody>
+      <tr><td><b>工作區</b></td><td>你資料夾裡正在編輯的檔案</td><td>桌上剛拍好、還沒整理的照片</td></tr>
+      <tr><td><b>暫存區</b></td><td>你挑出「這次要存檔」的檔案</td><td>放在「待登記盤」裡的幾張照片</td></tr>
+      <tr><td><b>歷史紀錄</b></td><td>已經存好的所有存檔點</td><td>已經寫進收藏冊的紀錄</td></tr>
+    </tbody>
+  </table>
+
+  <div class="flow">
+    <div><small>第一步</small><b>改檔案</b><br><span style="color:#666;font-size:14px">工作區</span></div>
+    <div class="arrow">→</div>
+    <div><small>第二步：git add</small><b>挑要存的</b><br><span style="color:#666;font-size:14px">暫存區</span></div>
+    <div class="arrow">→</div>
+    <div><small>第三步：git commit</small><b>正式存檔</b><br><span style="color:#666;font-size:14px">歷史紀錄</span></div>
+  </div>
+
+  <div class="card">
+    <h4>整週只要記住這個循環</h4>
+    <pre>git status                  <span class="c"># 看現在什麼狀況</span>
+git add 檔名                <span class="c"># 挑出要存的檔案</span>
+git commit -m "說明文字"    <span class="c"># 存檔，並寫下這次做了什麼</span></pre>
+    <p style="margin:0">之後你每天都會一直重複這三行。</p>
+  </div>
+
+  <div class="warn">
+    <strong>先說一件事：</strong>你的專案放在 OneDrive 裡，OneDrive 同步和 Git 偶爾會打架。這週先不管它。<b>下週寫程式前</b>，我們會把專案搬到 <code>C:\dev\</code>。
+  </div>
+</section>
+
+<!-- ========== 步驟 1 ========== -->
+<section id="s1">
+  <div class="step-no">步驟 1</div>
+  <h2>看現在的狀態</h2>
+  <p class="lead">這是你最常用的指令。不知道要幹嘛的時候，先打它。</p>
+
+  <h3>指令</h3>
+<pre>git status</pre>
+
+  <h3>這在幹嘛</h3>
+  <p>問 Git：「現在專案是什麼狀況？有哪些檔案還沒存？」它只是回報，<b>不會改動任何東西</b>，隨便打都安全。</p>
+
+  <h3>你會看到（你已經做過了）</h3>
+<pre>On branch main
+No commits yet
+Untracked files:
+        .env.example
+        .gitignore
+        README.md
+        docs/
+        notes/</pre>
+
+  <table>
+    <thead><tr><th>這行字</th><th>白話意思</th></tr></thead>
+    <tbody>
+      <tr><td><code>On branch main</code></td><td>你在主線 main 上（先不用管「分支」）</td></tr>
+      <tr><td><code>No commits yet</code></td><td>還沒存過任何檔，目前是空的歷史</td></tr>
+      <tr><td><code>Untracked files</code></td><td>Git 看到這些檔案，但還沒打算存它們</td></tr>
+    </tbody>
+  </table>
+  <p><b>顏色：紅色 = 還沒放進暫存區；綠色 = 已經放進暫存區，準備存檔。</b></p>
+</section>
+
+<!-- ========== 步驟 2 ========== -->
+<section id="s2">
+  <div class="step-no">步驟 2</div>
+  <h2>確認「是誰在存檔」</h2>
+  <p class="lead">每一個存檔點都會記下作者的名字和 email，所以要先確認。</p>
+
+  <h3>指令（兩行都要打）</h3>
+<pre>git config user.name
+git config user.email</pre>
+
+  <h3>這在幹嘛</h3>
+  <p>查詢目前 Git 用什麼名字和 email 當作你的簽名。</p>
+
+  <h3>為什麼之前會報錯</h3>
+  <table>
+    <thead><tr><th>你打的</th><th>錯在哪</th></tr></thead>
+    <tbody>
+      <tr><td><code>git config</code></td><td>沒說要查哪一項</td></tr>
+      <tr><td><code>git config jazz9</code></td><td><code>jazz9</code> 不是 Git 認識的項目名稱</td></tr>
+    </tbody>
+  </table>
+  <p><code>git config</code> 後面一定要接 Git 規定的名稱。要查姓名就是 <code>user.name</code>，要查信箱就是 <code>user.email</code>，一個字都不能改。</p>
+
+  <h3>你會看到</h3>
+<pre>jazzcheng2000
+jazz920213@gmail.com</pre>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>打上面兩行指令，確認有印出名字和信箱。</li>
+      <li>決定：這組名字和信箱，你願意之後公開在 GitHub 上嗎？</li>
+    </ol>
+    <details><summary>想修改的話怎麼做</summary><div>
+<pre>git config --global user.name "你想用的名字"
+git config --global user.email "你想用的信箱"</pre>
+      <p><code>--global</code> 的意思是「整台電腦都用這個設定」。</p>
+      <p>如果想隱藏真實信箱，等註冊 GitHub 之後，可以用 GitHub 提供的 noreply 信箱，在設定的 Emails 頁面找得到。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 3 ========== -->
+<section id="s3">
+  <div class="step-no">步驟 3</div>
+  <h2>第一次存檔</h2>
+  <p class="lead">這一步的目標：把 README.md 存成第一個存檔點。</p>
+
+  <h3>3-1　把檔案放進暫存區</h3>
+<pre>git add README.md</pre>
+  <p><b>白話：</b>「這個檔案我要存」。</p>
+  <p>然後再打一次 <code>git status</code>，你會看到：</p>
+<pre>Changes to be committed:
+        new file:   README.md      <span class="c"># 綠色，表示已放進暫存區</span>
+
+Untracked files:
+        .env.example               <span class="c"># 其他檔案還是紅色，沒動</span>
+        ...</pre>
+  <p><code>README.md</code> 從紅色變成綠色，就是 add 成功了。</p>
+
+  <h3>3-2　正式存檔</h3>
+<pre>git commit -m "docs: add project README"</pre>
+  <table>
+    <thead><tr><th>片段</th><th>白話</th></tr></thead>
+    <tbody>
+      <tr><td><code>git commit</code></td><td>把暫存區的東西存成一個存檔點</td></tr>
+      <tr><td><code>-m</code></td><td>後面接的是「這次存檔的說明」</td></tr>
+      <tr><td><code>"docs: add project README"</code></td><td>說明文字，用雙引號包起來。意思是：新增了專案說明檔</td></tr>
+    </tbody>
+  </table>
+
+  <p>你會看到：</p>
+<pre>[main (root-commit) a1b2c3d] docs: add project README
+ 1 file changed, 40 insertions(+)
+ create mode 100644 README.md</pre>
+  <p><code>a1b2c3d</code> 是這個存檔點的編號（你的會是別的數字）。</p>
+
+  <h3>3-3　看看存檔紀錄</h3>
+<pre>git log --oneline</pre>
+  <p><b>白話：</b>把所有存檔點用一行一個的方式列出來。你會看到剛剛的那一筆。按 <code>q</code> 離開。</p>
+
+  <h3>3-4　存剩下的檔案（分兩次）</h3>
+  <p>剩下的檔案分成兩組，各存一次。原則：<b>一個存檔點只做一件事</b>。</p>
+
+  <p><b>第一組：學習筆記模板</b></p>
+<pre>git add notes/_template.md
+git commit -m "docs: add weekly note template"</pre>
+
+  <p><b>第二組：安全設定（跟金鑰有關）</b></p>
+<pre>git add .gitignore .env.example
+git commit -m "chore: add gitignore and env example"</pre>
+
+  <p><b>第三組：講義</b></p>
+<pre>git add docs
+git commit -m "docs: add week 0 handout"</pre>
+
+  <p>最後檢查：</p>
+<pre>git status
+git log --oneline</pre>
+  <p><code>git status</code> 應該顯示 <code>nothing to commit, working tree clean</code>，意思是「全部都存好了」。<code>git log</code> 應該有 4 筆。</p>
+
+  <h3>commit 說明怎麼寫</h3>
+  <table>
+    <thead><tr><th>不好</th><th>好</th></tr></thead>
+    <tbody>
+      <tr><td><code>update</code>（更新了什麼？）</td><td><code>docs: add project README</code></td></tr>
+      <tr><td><code>fix</code>（修了什麼？）</td><td><code>fix: card layout breaks on narrow screens</code></td></tr>
+    </tbody>
+  </table>
+  <p>冒號前面的字是分類：<code>docs</code> = 文件、<code>feat</code> = 新功能、<code>fix</code> = 修 bug、<code>chore</code> = 雜項設定。半年後你回頭看，才知道當時做了什麼。</p>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <p>照上面把 4 個存檔點都做完，然後把 <code>git log --oneline</code> 的結果貼給我看。</p>
+  </div>
+</section>
+
+<!-- ========== 步驟 4 ========== -->
+<section id="s4">
+  <div class="step-no">步驟 4</div>
+  <h2>保護你的金鑰（.gitignore）</h2>
+  <p class="lead">未來你會有 API key（類似「付費服務的密碼」）。只要一不小心存進 Git 再傳上網路，就等於公開，必須作廢重申請。</p>
+
+  <h3>解法：.gitignore</h3>
+  <p><code>.gitignore</code> 是一份「黑名單」，寫在裡面的檔案 Git 會當作不存在。我已經在裡面寫好了 <code>.env</code>。</p>
+
+  <h3>實驗：親眼確認它有效</h3>
+  <p>建立一個假的金鑰檔：</p>
+<pre>"TEST_KEY=not-a-real-key" | Out-File .env -Encoding utf8
+git status</pre>
+  <p><b>白話：</b>第一行建立一個叫 <code>.env</code> 的檔案，內容是假資料。第二行檢查狀態。</p>
+
+  <p>你會發現 <code>git status</code> 裡<b>沒有</b> <code>.env</code>，雖然檔案確實存在。這就是 <code>.gitignore</code> 在發揮作用。想知道是哪一行規則擋住它：</p>
+<pre>git check-ignore -v .env</pre>
+  <p>會顯示類似 <code>.gitignore:1:.env  .env</code>，意思是「第 1 行的 .env 規則擋住了它」。</p>
+
+  <p>驗證完把假檔案刪掉：</p>
+<pre>Remove-Item .env</pre>
+
+  <div class="card">
+    <h4>那 .env.example 是什麼？</h4>
+    <p>它只列出「需要哪些欄位」，但不填真值，可以安全存檔。以後你換電腦，看它就知道要去申請哪些金鑰。<b>真正的金鑰只放 .env，永遠不存檔。</b></p>
+  </div>
+
+  <div class="warn">
+    <strong>重點：</strong>如果金鑰已經存進某個存檔點，之後再刪掉檔案<b>沒有用</b>，因為歷史紀錄裡還留著。所以一定要「事前」設定好 <code>.gitignore</code>。
+  </div>
+</section>
+
+<!-- ========== 步驟 5 ========== -->
+<section id="s5">
+  <div class="step-no">步驟 5</div>
+  <h2>上傳到 GitHub</h2>
+  <p class="lead">目前存檔只在你的電腦裡。傳到 GitHub 有兩個好處：雲端備份，以及之後可以當作品集給別人看。</p>
+
+  <h3>5-1　註冊與建立空倉庫（你自己操作）</h3>
+  <ol>
+    <li>到 <b>github.com</b> 註冊帳號。密碼和驗證碼由你自己輸入。</li>
+    <li>點右上角「+」→「New repository」。</li>
+    <li>Repository name 填 <code>transformers-collection</code>。</li>
+    <li><b>不要勾</b>「Add a README」「Add .gitignore」（我們電腦裡已經有了）。</li>
+    <li>按 Create repository。</li>
+  </ol>
+
+  <h3>5-2　把本機連到 GitHub</h3>
+  <p>建好之後，GitHub 頁面會顯示一段指令。長得像這樣（把 <code>你的帳號</code> 換成你的 GitHub 帳號）：</p>
+<pre>git remote add origin https://github.com/你的帳號/transformers-collection.git
+git push -u origin main</pre>
+
+  <table>
+    <thead><tr><th>片段</th><th>白話</th></tr></thead>
+    <tbody>
+      <tr><td><code>git remote add origin 網址</code></td><td>告訴 Git：「雲端的家在這個網址，我幫它取名叫 origin」</td></tr>
+      <tr><td><code>git push</code></td><td>把本機的存檔點上傳</td></tr>
+      <tr><td><code>-u origin main</code></td><td>記住「以後預設就傳到 origin 的 main」，之後只要打 <code>git push</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>第一次 push，Git 會彈出視窗請你登入 GitHub，在瀏覽器授權就好。</p>
+
+  <h3>5-3　確認成功</h3>
+  <p>重新整理 GitHub 頁面，你應該看到 README、docs、notes 等檔案，而且<b>沒有</b> <code>.env</code>。</p>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <p>完成註冊與 push 後，告訴我：GitHub 網址，以及你有沒有看到那些檔案。</p>
+  </div>
+</section>
+
+<!-- ========== 指令總表 ========== -->
+<section id="cheat">
+  <div class="step-no">背這張就夠</div>
+  <h2>指令總表</h2>
+  <p class="lead">這週所有指令，都在這裡。</p>
+
+  <table>
+    <thead><tr><th>指令</th><th>白話</th><th>什麼時候用</th></tr></thead>
+    <tbody>
+      <tr><td><code>git status</code></td><td>現在是什麼狀況？</td><td>隨時，最常用</td></tr>
+      <tr><td><code>git add 檔名</code></td><td>這個檔案我要存</td><td>存檔前</td></tr>
+      <tr><td><code>git add .</code></td><td>目前資料夾所有改動都要存</td><td>確定全部都要存時</td></tr>
+      <tr><td><code>git commit -m "說明"</code></td><td>正式存成一個存檔點</td><td>add 之後</td></tr>
+      <tr><td><code>git log --oneline</code></td><td>列出所有存檔點</td><td>想看歷史</td></tr>
+      <tr><td><code>git diff</code></td><td>我還沒 add 的改了什麼？</td><td>存檔前檢查</td></tr>
+      <tr><td><code>git push</code></td><td>上傳到 GitHub</td><td>想備份時</td></tr>
+      <tr><td><code>git config user.name</code></td><td>查我的簽名名字</td><td>確認身分</td></tr>
+    </tbody>
+  </table>
+
+  <h3>每天的標準流程</h3>
+<pre>git status               <span class="c"># 1. 看現在改了什麼</span>
+git add .                <span class="c"># 2. 全部都要存</span>
+git commit -m "說明"     <span class="c"># 3. 存檔</span>
+git push                 <span class="c"># 4. 備份到 GitHub</span></pre>
+</section>
+
+<!-- ========== 自我檢查 ========== -->
+<section id="quiz">
+  <div class="step-no">收尾</div>
+  <h2>自我檢查</h2>
+  <p class="lead">先自己想，再點開看答案。想不出來也沒關係，看完答案再用自己的話寫進筆記。</p>
+
+  <details><summary>1. add 和 commit 的差別？</summary><div>
+    <p>add 是「挑出這次要存的檔案」，commit 是「正式存成存檔點」。就像先把照片放進待登記盤，再一次寫進收藏冊。</p>
+  </div></details>
+
+  <details><summary>2. 為什麼需要暫存區，不直接存全部？</summary><div>
+    <p>你可能同時改了好幾個檔案，但只有部分屬於同一件事。有暫存區，就能把不同的事分成不同的存檔點，歷史會乾淨很多。</p>
+  </div></details>
+
+  <details><summary>3. 金鑰存進去了，之後把檔案刪掉就安全嗎？</summary><div>
+    <p>不安全。Git 的歷史紀錄裡還留著那個版本，別人仍然看得到。所以必須事前用 .gitignore 擋住，萬一外洩要去服務商把金鑰作廢重發。</p>
+  </div></details>
+
+  <details><summary>4. git status 的紅色和綠色是什麼意思？</summary><div>
+    <p>紅色：還沒放進暫存區（沒 add）。綠色：已經放進暫存區，等著 commit。</p>
+  </div></details>
+
+  <details><summary>5. 一個存檔點應該放多少東西？</summary><div>
+    <p>只做一件事。這樣之後回頭看或要退回，都很清楚。</p>
+  </div></details>
+
+  <div class="card">
+    <h4>本週完成標準</h4>
+    <ul class="checklist">
+      <li><code>git log --oneline</code> 有 4 筆存檔點</li>
+      <li><code>git status</code> 顯示 working tree clean</li>
+      <li>GitHub 上看得到專案，而且沒有 <code>.env</code></li>
+      <li>複製 <code>notes/_template.md</code> 成 <code>notes/week-00.md</code>，寫下你這週學到什麼、卡在哪</li>
+    </ul>
+  </div>
+
+  <h3>下週預告</h3>
+  <p>把專案搬出 OneDrive、安裝 VS Code、寫第一個網頁，並開始學 JavaScript：讓你 40 多隻收藏從「一串資料」變成畫面上的卡片牆。你的 C++ 迴圈基礎會直接用上。</p>
+</section>
+
+</main>
+
+<footer>
+  TF COLLECTION · LEARNING HANDOUT · WEEK 00
+</footer>
+
+</body>
+</html>
