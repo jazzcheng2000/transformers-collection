@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 週｜搬家、第一個網頁、JavaScript 資料 — TF Collection 講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">TF <b>/</b> Collection</a>
+    <nav class="topnav">
+      <a href="#s1">1 搬家</a>
+      <a href="#s2">2 VS Code</a>
+      <a href="#s3">3 第一個網頁</a>
+      <a href="#s4">4 JS 資料</a>
+      <a href="#s5">5 迴圈</a>
+      <a href="#s6">6 卡片牆</a>
+      <a href="#cheat">語法對照</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Week 01 · JavaScript</div>
+  <h1>搬家、第一個網頁、JavaScript 資料</h1>
+  <p>這週把專案搬出 OneDrive，寫出第一個網頁，然後用 JavaScript 讓「一串收藏資料」變成畫面上的卡片。你的 C++ 迴圈基礎會直接用上。</p>
+  <div class="rule"></div>
+</div>
+
+<main>
+
+<!-- ========== 開始之前 ========== -->
+<section id="what">
+  <div class="step-no">開始之前</div>
+  <h2>這週的目標與做法</h2>
+  <p class="lead">這週結束時，瀏覽器會顯示 3 張收藏卡片，而且卡片是由 JavaScript 從資料產生的，不是手寫在 HTML 裡。</p>
+
+  <h3>網頁的三個角色</h3>
+  <table>
+    <thead><tr><th>語言</th><th>負責什麼</th><th>用收藏來比喻</th></tr></thead>
+    <tbody>
+      <tr><td><b>HTML</b></td><td>內容與結構</td><td>展示櫃本身、格子</td></tr>
+      <tr><td><b>CSS</b></td><td>外觀</td><td>燈光、背板顏色、擺放間距</td></tr>
+      <tr><td><b>JavaScript</b></td><td>行為與資料</td><td>決定「擺哪幾隻、怎麼排」的人</td></tr>
+    </tbody>
+  </table>
+
+  <div class="flow">
+    <div><small>資料</small><b>陣列</b><br><span style="color:#666;font-size:14px">JavaScript</span></div>
+    <div class="arrow">→</div>
+    <div><small>迴圈</small><b>逐筆處理</b><br><span style="color:#666;font-size:14px">JavaScript</span></div>
+    <div class="arrow">→</div>
+    <div><small>產生</small><b>卡片</b><br><span style="color:#666;font-size:14px">畫面</span></div>
+  </div>
+
+  <div class="warn">
+    <strong>學習方式提醒：</strong>這週從步驟 3 開始，程式碼<b>由你自己寫</b>。講義只給觀念、語法對照和提示，答案藏在「卡住時再看」裡。寫完再貼給我審查。
+  </div>
+</section>
+
+<!-- ========== 步驟 1 ========== -->
+<section id="s1">
+  <div class="step-no">步驟 1</div>
+  <h2>把專案搬出 OneDrive</h2>
+  <p class="lead">OneDrive 會即時同步資料夾，而 Git 的 <code>.git</code> 資料夾裡有大量小檔案，兩者同時動檔案容易出現鎖定、衝突、同步卡住。所以寫程式的專案放在不被同步的地方。</p>
+
+  <h3>指令</h3>
+  <p>先關閉所有開著這個專案的程式（編輯器、檔案總管視窗），然後在 PowerShell 打：</p>
+<pre>New-Item -ItemType Directory -Force C:\dev
+Copy-Item -Recurse "$HOME\OneDrive\Desktop\AI學習\transformers-collection" C:\dev\transformers-collection
+cd C:\dev\transformers-collection
+git status</pre>
+
+  <h3>這在幹嘛</h3>
+  <table>
+    <thead><tr><th>指令</th><th>白話</th></tr></thead>
+    <tbody>
+      <tr><td><code>New-Item -ItemType Directory -Force C:\dev</code></td><td>建立 <code>C:\dev</code> 資料夾，已經有也不會報錯</td></tr>
+      <tr><td><code>Copy-Item -Recurse 來源 目的</code></td><td>連同裡面所有東西一起複製。<code>.git</code> 也會跟著過去，所以存檔歷史完整保留</td></tr>
+      <tr><td><code>cd</code></td><td>切換到新位置</td></tr>
+    </tbody>
+  </table>
+  <p>你的 <code>$HOME\OneDrive\Desktop</code> 路徑如果和上面不同，請改成你實際的位置（用檔案總管看網址列）。</p>
+
+  <h3>你會看到</h3>
+  <p><code>git status</code> 應該和搬家前一樣：還在 <code>main</code> 分支，歷史完整。<code>git log --oneline</code> 可以再確認一次。</p>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>完成複製，在新位置打 <code>git log --oneline</code>，確認存檔紀錄都在。</li>
+      <li><b>確認沒問題之後</b>，再把 OneDrive 裡的舊資料夾刪掉。不然之後你會搞不清楚在改哪一份。</li>
+      <li>以後所有操作都在 <code>C:\dev\transformers-collection</code>。</li>
+    </ol>
+  </div>
+
+  <div class="warn">
+    <strong>先複製、確認、再刪：</strong>刪除舊資料夾之前，一定要先確認新位置的 <code>git log</code> 正常。順序不要反過來。
+  </div>
+</section>
+
+<!-- ========== 步驟 2 ========== -->
+<section id="s2">
+  <div class="step-no">步驟 2</div>
+  <h2>安裝 VS Code 並打開專案</h2>
+  <p class="lead">VS Code 是寫程式用的編輯器，免費。</p>
+
+  <ol>
+    <li>到 <b>code.visualstudio.com</b> 下載並安裝（一路下一步即可）。</li>
+    <li>在專案資料夾裡打 <code>code .</code>，就會用 VS Code 打開目前資料夾。（<code>.</code> 代表「目前所在的資料夾」）</li>
+    <li>左邊側欄點「擴充功能」，搜尋並安裝 <b>Live Server</b>。它會讓網頁一存檔，瀏覽器就自動重新整理。</li>
+  </ol>
+
+  <h3>認識畫面</h3>
+  <table>
+    <thead><tr><th>位置</th><th>是什麼</th></tr></thead>
+    <tbody>
+      <tr><td>左側檔案總管</td><td>專案裡所有檔案</td></tr>
+      <tr><td>中間</td><td>編輯區，寫程式的地方</td></tr>
+      <tr><td>左側「原始檔控制」圖示</td><td>就是你上週學的 <code>git status</code> 的圖形版</td></tr>
+      <tr><td>快捷鍵 <code>Ctrl + `</code></td><td>在 VS Code 裡打開終端機，指令照打</td></tr>
+    </tbody>
+  </table>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <p>在 <code>src/</code> 資料夾裡建立三個空檔案：<code>index.html</code>、<code>style.css</code>、<code>app.js</code>。（如果專案裡還沒有 <code>src/</code>，先建立它。）</p>
+  </div>
+</section>
+
+<!-- ========== 步驟 3 ========== -->
+<section id="s3">
+  <div class="step-no">步驟 3</div>
+  <h2>第一個網頁（HTML）</h2>
+  <p class="lead">先不管 JavaScript，只做一個有標題和空白展示區的頁面。</p>
+
+  <h3>基本骨架</h3>
+  <p>每個網頁都有相同的骨架。這個你可以照抄，之後會越來越熟：</p>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-Hant"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;我的變形金剛收藏&lt;/title&gt;
+  &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;我的變形金剛收藏&lt;/h1&gt;
+  &lt;div id="wall"&gt;&lt;/div&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+
+  <h3>這在幹嘛</h3>
+  <table>
+    <thead><tr><th>片段</th><th>白話</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;head&gt;</code></td><td>給瀏覽器看的設定，不會顯示在畫面上</td></tr>
+      <tr><td><code>&lt;body&gt;</code></td><td>畫面上看得到的內容</td></tr>
+      <tr><td><code>&lt;h1&gt;</code></td><td>最大的標題</td></tr>
+      <tr><td><code>&lt;div id="wall"&gt;</code></td><td>一個空盒子，名字叫 <code>wall</code>。JavaScript 之後要把卡片放進這裡</td></tr>
+      <tr><td><code>&lt;script src="app.js"&gt;</code></td><td>載入你的 JavaScript 檔。放在 body 最後，等畫面內容都出現了才執行</td></tr>
+    </tbody>
+  </table>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>把骨架<b>自己打一遍</b>（不要複製貼上，打過才會記得標籤要成對）。</li>
+      <li>在 <code>index.html</code> 上按右鍵 → Open with Live Server，瀏覽器會打開頁面。</li>
+      <li>把標題文字改成別的，存檔，看瀏覽器是否自動更新。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 步驟 4 ========== -->
+<section id="s4">
+  <div class="step-no">步驟 4</div>
+  <h2>用 JavaScript 描述收藏資料</h2>
+  <p class="lead">一隻收藏有名字、系列、價格等好幾項資訊。JavaScript 用「物件」放一隻，用「陣列」放一整排。</p>
+
+  <h3>先確認 JavaScript 在運作</h3>
+<pre><span class="c">// app.js</span>
+console.log("hello");</pre>
+  <p>存檔後在瀏覽器按 <code>F12</code>，點「Console」分頁，看到 <code>hello</code> 就成功。<code>console.log</code> 就像 C++ 的 <code>cout</code>，是你以後最常用的除錯工具。</p>
+
+  <h3>變數</h3>
+<pre>const name = "Optimus Prime";   <span class="c">// 不會再變的值</span>
+let price = 3200;               <span class="c">// 之後可能會改的值</span></pre>
+  <p>預設用 <code>const</code>，真的需要改再換 <code>let</code>。JavaScript 不用寫型別，它自己判斷。</p>
+
+  <h3>物件：一隻收藏</h3>
+<pre>const toy = {
+  name: "Optimus Prime",
+  series: "Masterpiece",
+  price: 3200
+};
+console.log(toy.name);   <span class="c">// 用 . 取出其中一項</span></pre>
+  <p>可以想成 C++ 的 <code>struct</code>：一包有名字的欄位。</p>
+
+  <h3>陣列：一整排收藏</h3>
+<pre>const toys = [
+  { name: "Optimus Prime", series: "Masterpiece", price: 3200 },
+  { name: "Megatron",      series: "Studio Series", price: 1800 }
+];
+console.log(toys.length);   <span class="c">// 筆數</span>
+console.log(toys[0].name);  <span class="c">// 第 0 筆（從 0 開始算，和 C++ 一樣）</span></pre>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>在 <code>app.js</code> 建立一個 <code>toys</code> 陣列，放入 <b>3 隻你真的有的收藏</b>。每隻至少有 <code>name</code>、<code>series</code>、<code>price</code> 三個欄位。</li>
+      <li>用 <code>console.log</code> 印出：總共幾隻、第一隻的名字。</li>
+    </ol>
+    <details><summary>卡住時再看：錯誤訊息怎麼看</summary><div>
+      <p>Console 出現紅字就是出錯了。最前面是錯誤種類，後面會有檔名和行號（例如 <code>app.js:5</code>）。先檢查那一行以及前一行：常見是少了逗號、少了引號、括號沒成對。陣列和物件裡每一項之間要用逗號分隔。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 5 ========== -->
+<section id="s5">
+  <div class="step-no">步驟 5</div>
+  <h2>迴圈：逐隻處理</h2>
+  <p class="lead">你已經會 C++ 的 for 迴圈，這裡只是換語法。</p>
+
+  <h3>兩種寫法</h3>
+<pre><span class="c">// 寫法 A：和 C++ 幾乎一樣</span>
+for (let i = 0; i &lt; toys.length; i++) {
+  console.log(toys[i].name);
+}
+
+<span class="c">// 寫法 B：for...of，「每一隻 toy，都做…」</span>
+for (const toy of toys) {
+  console.log(toy.name);
+}</pre>
+  <p>寫法 B 不用管索引，之後處理收藏幾乎都用它。</p>
+
+  <h3>字串樣板：把變數塞進文字</h3>
+<pre>const text = `${toy.name}（${toy.series}）`;</pre>
+  <p>用<b>反引號</b>（鍵盤左上角，數字 1 左邊）包住，裡面的 <code>${...}</code> 會被換成變數的值。比 C++ 用 <code>+</code> 串字串方便很多。</p>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <p>用 <code>for...of</code> 把每一隻印成一行，格式像 <code>Optimus Prime（Masterpiece）NT$3200</code>。</p>
+    <details><summary>卡住時再看：提示</summary><div>
+      <p>迴圈裡面寫 <code>console.log(</code> 反引號字串 <code>)</code>，字串裡用 <code>${toy.name}</code>、<code>${toy.series}</code>、<code>${toy.price}</code> 取各欄位。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 6 ========== -->
+<section id="s6">
+  <div class="step-no">步驟 6</div>
+  <h2>把資料變成卡片（DOM）</h2>
+  <p class="lead">DOM 就是「瀏覽器把網頁內容做成可以被 JavaScript 操作的物件」。透過它，JavaScript 可以對畫面新增、修改內容。</p>
+
+  <h3>三個要用到的語法</h3>
+  <table>
+    <thead><tr><th>語法</th><th>白話</th></tr></thead>
+    <tbody>
+      <tr><td><code>document.getElementById("wall")</code></td><td>找到 HTML 裡 <code>id="wall"</code> 的那個盒子</td></tr>
+      <tr><td><code>wall.innerHTML += "..."</code></td><td>把一段 HTML 文字加進那個盒子裡面</td></tr>
+      <tr><td><code>&lt;div class="card"&gt;...&lt;/div&gt;</code></td><td>一張卡片的 HTML，之後用 CSS 的 <code>.card</code> 來上色排版</td></tr>
+    </tbody>
+  </table>
+
+  <h3>整體思路</h3>
+<pre>1. 找到 wall 盒子
+2. 對 toys 裡的每一隻：
+     用字串樣板做出一張卡片的 HTML
+     加進 wall</pre>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>依照上面的思路，在 <code>app.js</code> 寫出來。每張卡片至少顯示名字、系列、價格。</li>
+      <li>在 <code>style.css</code> 幫 <code>.card</code> 加上邊框、內距（<code>padding</code>）、間距（<code>margin</code>）。要更好看可以讓 <code>#wall</code> 用 <code>display: flex; flex-wrap: wrap; gap: 16px;</code> 橫向排列。</li>
+      <li>在陣列再加一隻收藏，存檔，確認<b>只改資料、不改其他程式</b>，畫面就多一張卡片。這就是這週要體會的重點。</li>
+    </ol>
+    <details><summary>卡住時再看：頁面一片空白</summary><div>
+      <p>按 <code>F12</code> 看 Console。最常見的原因：</p>
+      <ul>
+        <li><code>getElementById</code> 括號裡的名字和 HTML 的 <code>id</code> 拼得不一樣。</li>
+        <li><code>&lt;script&gt;</code> 放在 <code>&lt;div id="wall"&gt;</code> 的前面，導致執行時盒子還沒出現。</li>
+        <li>用了一般引號而不是反引號，<code>${...}</code> 沒有被換掉，畫面上直接印出 <code>${toy.name}</code> 這幾個字。</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 語法對照 ========== -->
+<section id="cheat">
+  <div class="step-no">背這張就夠</div>
+  <h2>C++ 與 JavaScript 對照</h2>
+  <p class="lead">你不是從零開始，大部分觀念都對得上。</p>
+
+  <table>
+    <thead><tr><th>要做什麼</th><th>C++</th><th>JavaScript</th></tr></thead>
+    <tbody>
+      <tr><td>印出東西</td><td><code>cout &lt;&lt; x;</code></td><td><code>console.log(x);</code></td></tr>
+      <tr><td>宣告變數</td><td><code>int a = 5;</code></td><td><code>let a = 5;</code>（不用寫型別）</td></tr>
+      <tr><td>常數</td><td><code>const int a = 5;</code></td><td><code>const a = 5;</code></td></tr>
+      <tr><td>一包欄位</td><td><code>struct</code></td><td>物件 <code>{ name: "..." }</code></td></tr>
+      <tr><td>陣列長度</td><td><code>v.size()</code></td><td><code>arr.length</code></td></tr>
+      <tr><td>走訪每一筆</td><td><code>for (auto x : v)</code></td><td><code>for (const x of arr)</code></td></tr>
+      <tr><td>相等判斷</td><td><code>==</code></td><td><b>用 <code>===</code></b>（<code>==</code> 會偷偷轉型別，容易出錯）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>這週存檔</h3>
+<pre>git status
+git add src
+git commit -m "feat: render collection cards from array"</pre>
+</section>
+
+<!-- ========== 自我檢查 ========== -->
+<section id="quiz">
+  <div class="step-no">收尾</div>
+  <h2>自我檢查</h2>
+  <p class="lead">先自己想，再點開看答案。想不出來也沒關係，看完答案再用自己的話寫進筆記。</p>
+
+  <details><summary>1. 為什麼專案不要放在 OneDrive 裡？</summary><div>
+    <p>OneDrive 和 Git 會同時搶著處理同一批檔案（尤其是 .git 裡的小檔案），容易鎖檔、衝突或同步卡住。程式專案放在不同步的位置，用 GitHub 當備份。</p>
+  </div></details>
+
+  <details><summary>2. 物件和陣列各是什麼？收藏資料為什麼要兩個一起用？</summary><div>
+    <p>物件是「一隻收藏的各項資料」，陣列是「很多隻排成一列」。40 多隻收藏就是「一個陣列，裡面放 40 多個物件」。</p>
+  </div></details>
+
+  <details><summary>3. 為什麼卡片要用迴圈產生，不直接寫在 HTML？</summary><div>
+    <p>用迴圈的話，新增一隻收藏只要改資料。直接寫 HTML 的話每多一隻就要複製貼上一大段，改版面時 40 多張都要一張一張改。而且之後的篩選、搜尋也是靠改資料來重新產生卡片。</p>
+  </div></details>
+
+  <details><summary>4. <code>const</code> 和 <code>let</code> 的差別？</summary><div>
+    <p><code>const</code> 宣告後不能重新指定值，<code>let</code> 可以。預設用 <code>const</code>，需要改才用 <code>let</code>。</p>
+  </div></details>
+
+  <details><summary>5. 頁面空白時，第一個要看哪裡？</summary><div>
+    <p>瀏覽器的 Console（F12）。紅字會告訴你哪個檔案的第幾行出錯。</p>
+  </div></details>
+
+  <div class="card">
+    <h4>本週完成標準</h4>
+    <ul class="checklist">
+      <li>專案已經搬到 <code>C:\dev\transformers-collection</code>，<code>git log</code> 歷史完整</li>
+      <li>瀏覽器顯示由 <code>toys</code> 陣列產生的卡片，改資料畫面就跟著變</li>
+      <li>commit 並 <code>git push</code> 到 GitHub</li>
+      <li>複製 <code>notes/_template.md</code> 成 <code>notes/week-01.md</code>，並完成「講解測驗」：用自己的話說明你的迴圈在做什麼</li>
+    </ul>
+  </div>
+
+  <h3>下週預告</h3>
+  <p>函式與事件：加上搜尋框和篩選按鈕，輸入文字或點系列，卡片牆就即時變化。會用到陣列的 <code>filter</code>，以及把收藏資料擴充到 40 多隻。</p>
+</section>
+
+</main>
+
+<footer>
+  TF COLLECTION · LEARNING HANDOUT · WEEK 01
+</footer>
+
+</body>
+</html>
