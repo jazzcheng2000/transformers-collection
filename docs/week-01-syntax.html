@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 週｜難語法解析 — TF Collection 講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">TF <b>/</b> Collection</a>
+    <nav class="topnav"><a href="week-01.html">回第 1 週</a><a href="#t1">1</a><a href="#t2">2</a><a href="#t3">3</a><a href="#t4">4</a><a href="#t5">5</a><a href="#t6">6</a><a href="#t7">7</a><a href="#t8">8</a><a href="#t9">9</a><a href="#answers">答案</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Week 01 · Syntax Review</div>
+  <h1>第 1 週難語法解析</h1>
+  <p>卡片牆用到的 7 個 JavaScript 語法和 2 個 CSS 語法。每個主題都從三個角度講：C++ 對照、錯誤 → 修正、填空練習。</p>
+  <div class="rule"></div>
+</div>
+
+<main>
+<section id="how">
+  <div class="step-no">怎麼讀</div>
+  <h2>三種角度</h2>
+  <table>
+    <thead><tr><th>標籤</th><th>內容</th></tr></thead>
+    <tbody>
+      <tr><td><span class="label la">A. C++ 對照</span></td><td>用你熟的 C++ 找到對應的觀念</td></tr>
+      <tr><td><span class="label lb">B. 錯誤 → 修正</span></td><td>會出錯的寫法和原因，有些就是你這週遇到的</td></tr>
+      <tr><td><span class="label lc">C. 填空練習</span></td><td>先自己填，答案在<a href="#answers">最後一節</a></td></tr>
+    </tbody>
+  </table>
+  <h3>9 個主題一覽</h3>
+  <table class="sum">
+<tr><th style="width:8%">#</th><th style="width:36%">主題</th><th>一句話重點</th></tr>
+<tr><td>1</td><td>字串樣板 <code>`${}`</code></td><td>反引號裡的 <code>${...}</code> 會換成值</td></tr>
+<tr><td>2</td><td><code>$${}</code> 印出錢字號</td><td>只有「<code>$</code> 後面接 <code>{</code>」才是特殊語法</td></tr>
+<tr><td>3</td><td><code>for...of</code></td><td>等於 C++ 的 <code>for (auto x : v)</code></td></tr>
+<tr><td>4</td><td><code>document.getElementById</code></td><td>用 id 找到 HTML 裡的盒子</td></tr>
+<tr><td>5</td><td><code>innerHTML +=</code> 與 <code>=</code></td><td><code>+=</code> 是加進去，<code>=</code> 是整個換掉</td></tr>
+<tr><td>6</td><td>區塊作用域</td><td>在 <code>{ }</code> 裡宣告的變數，出了 <code>}</code> 就不存在</td></tr>
+<tr><td>7</td><td><code>const</code> 宣告與使用</td><td><code>const</code> 只在第一次建立時寫一次</td></tr>
+<tr><td>8</td><td>CSS 規則與選擇器 <code>.</code> / <code>#</code></td><td><code>.名字</code> 找 class，<code>#名字</code> 找 id</td></tr>
+<tr><td>9</td><td>盒子模型與 flex 排版</td><td>padding 在框內、margin 在框外；flex 寫在「外面的盒子」</td></tr>
+</table>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="t1" class="syn">
+<div class="step-no">語法 1</div>
+<h2>字串樣板 <code>`${}`</code></h2>
+<p class="lead">用<b>反引號</b> <code>`</code>（鍵盤左上角，數字 1 左邊）包住字串，裡面的 <code>${運算式}</code> 會被換成那個運算式的值。一般引號 <code>"</code> <code>'</code> 沒有這個功能。</p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>cout &lt;&lt; name &lt;&lt; "（" &lt;&lt; series &lt;&lt; "）";</pre></td>
+<td><pre>console.log(`${name}（${series}）`);</pre></td></tr>
+<tr><td><pre>string s = name + "（" + series + "）";</pre></td>
+<td><pre>const s = `${name}（${series}）`;</pre></td></tr>
+<tr><td><pre>// C++20
+format("{}（{}）", name, series);</pre></td>
+<td>最像這個：<code>{}</code> 的位置直接寫變數名，不用另外排參數順序。</td></tr>
+</table>
+<p class="why"><code>${}</code> 裡不只能放變數，任何運算式都可以：<code>${toy.price * 2}</code>、<code>${toys.length}</code>。</p>
+
+<span class="label lb">B. 錯誤 → 修正</span>
+<div class="bad"><span class="tag">錯誤</span>
+<pre>const card = "&lt;h2&gt;${toy.name}&lt;/h2&gt;";</pre>
+畫面上直接出現 <code>${toy.name}</code> 這幾個字。</div>
+<div class="good"><span class="tag">修正</span>
+<pre>const card = `&lt;h2&gt;${toy.name}&lt;/h2&gt;`;</pre>
+<span class="why">原因：雙引號字串不會解讀 <code>${}</code>。這種錯 Console 不會報紅字，只能從畫面發現，所以要特別留意引號種類。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>讓下面印出 <code>Megatron 是 Studio Series</code>：<br>
+<code>console.log(<span class="blank">&nbsp;</span>${toy.name} 是 <span class="blank">&nbsp;</span><span class="blank">&nbsp;</span>);</code></li>
+<li><code>const n = 3;</code> 時，<code>`共有 ${n + 1} 隻`</code> 的結果是 <span class="blank">&nbsp;</span>。</li>
+<li>反引號字串可以直接換行嗎？（可以／不可以）<span class="blank">&nbsp;</span></li>
+</ol>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="t2" class="syn">
+<div class="step-no">語法 2</div>
+<h2><code>$${}</code>：印出真的錢字號</h2>
+<p class="lead">想印出 <code>NT$3200</code>，就會寫出 <code>NT$${toy.price}</code>。看起來很怪，但規則很簡單：<b>只有「<code>$</code> 緊接著 <code>{</code>」才是樣板語法</b>。其他的 <code>$</code> 都只是普通字元。</p>
+
+<table>
+<tr><th style="width:30%">片段</th><th>怎麼被讀</th></tr>
+<tr><td><code>NT</code></td><td>普通文字</td></tr>
+<tr><td><code>$</code>（第一個）</td><td>後面接的是 <code>$</code> 不是 <code>{</code>，所以照原樣印出</td></tr>
+<tr><td><code>${toy.price}</code></td><td>樣板語法，換成 3200</td></tr>
+</table>
+<p class="why">結果：<code>NT$3200</code></p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>cout &lt;&lt; "NT$" &lt;&lt; price;</pre></td><td><pre>`NT$${price}`</pre></td></tr>
+<tr><td>printf 要印 <code>%</code> 時寫 <code>%%</code>：特殊符號要「跳脫」</td>
+<td>要印出字面上的 <code>${</code> 時寫 <code>\${</code>：<br><code>`\${x}`</code> 印出 <code>${x}</code></td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正</span>
+<div class="bad"><span class="tag">錯誤（以為要跳脫）</span>
+<pre>`NT\$${toy.price}`   // 能動，但多此一舉
+`NT${toy.price}`     // 少了錢字號：印出 NT3200</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>`NT$${toy.price}`    // NT$3200</pre>
+<span class="why">原因：單獨一個 <code>$</code> 不需要跳脫。第二行把唯一的 <code>$</code> 拿去當樣板開頭了，所以錢字號不見。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>price 是 1800，要印出 <code>US$1800</code>：<code>`US<span class="blank">&nbsp;</span>`</code></li>
+<li><code>`$5 + ${2}`</code> 的結果是 <span class="blank">&nbsp;</span>。</li>
+<li>要在畫面上真的顯示 <code>${name}</code> 這 7 個字，要寫成 <code>`<span class="blank">&nbsp;</span>`</code>。</li>
+</ol>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="t3" class="syn">
+<div class="step-no">語法 3</div>
+<h2><code>for...of</code>：每一隻都做一次</h2>
+<p class="lead">唸法：「對 toys 裡的<b>每一隻</b> toy，都做 { } 裡的事」。不用自己管索引 <code>i</code>，也不會超出範圍。</p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>for (size_t i = 0; i &lt; v.size(); i++)
+  cout &lt;&lt; v[i].name;</pre></td>
+<td><pre>for (let i = 0; i &lt; toys.length; i++)
+  console.log(toys[i].name);</pre></td></tr>
+<tr><td><pre>for (const auto&amp; t : v)
+  cout &lt;&lt; t.name;</pre></td>
+<td><pre>for (const toy of toys)
+  console.log(toy.name);</pre></td></tr>
+</table>
+<p class="why">注意：計數迴圈的 <code>i</code> 要用 <code>let</code>（因為 <code>i++</code> 會改它）；<code>for...of</code> 的 toy 每一圈都是新的變數，所以可以用 <code>const</code>。</p>
+
+<span class="label lb">B. 錯誤 → 修正</span>
+<div class="bad"><span class="tag">錯誤 1：用了 in</span>
+<pre>for (const toy in toys) { console.log(toy.name); }   // undefined ×3</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>for (const toy of toys) { console.log(toy.name); }</pre>
+<span class="why">原因：<code>for...in</code> 拿到的是<b>索引</b>（"0"、"1"、"2"），不是那一隻收藏。陣列一律用 <code>of</code>。</span></div>
+<div class="bad"><span class="tag">錯誤 2：用 const 寫計數迴圈</span>
+<pre>for (const i = 0; i &lt; toys.length; i++)   // TypeError: Assignment to constant variable.</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>for (let i = 0; i &lt; toys.length; i++)</pre></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>把每一隻的價格印出來：<br><code>for (<span class="blank">&nbsp;</span> toy <span class="blank">&nbsp;</span> toys) { console.log(<span class="blank">&nbsp;</span>); }</code></li>
+<li><code>for (const x in ["a","b"])</code> 會依序印出 x 是 <span class="blank">&nbsp;</span> 和 <span class="blank">&nbsp;</span>。</li>
+</ol>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="t4" class="syn">
+<div class="step-no">語法 4</div>
+<h2><code>document.getElementById</code></h2>
+<p class="lead">在整份網頁（<code>document</code>）裡，找出 <code>id</code> 等於某個名字的元素，交給 JavaScript 操作。找不到時會得到 <code>null</code>。</p>
+
+<pre>&lt;div id="wall"&gt;&lt;/div&gt;                         ← HTML
+const wall = document.getElementById("wall");   ← JS：拿到那個盒子</pre>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>auto it = boxes.find("wall");   // std::map
+if (it == boxes.end()) { /* 沒找到 */ }</pre></td>
+<td><pre>const wall = document.getElementById("wall");
+if (wall === null) { /* 沒找到 */ }</pre></td></tr>
+<tr><td>拿到的是<b>指向原本那個物件</b>的參考（像指標），改它就是改原本的。</td>
+<td>同樣是參考：改 <code>wall.innerHTML</code>，畫面上那個盒子就跟著變。</td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正</span>
+<div class="bad"><span class="tag">錯誤：名字對不上</span>
+<pre>&lt;div id="wall"&gt;  ……  document.getElementById("Wall")
+// TypeError: Cannot read properties of null (reading 'innerHTML')</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>document.getElementById("wall")   // 大小寫要一模一樣，也不要加 #</pre>
+<span class="why">原因：找不到就回傳 <code>null</code>，下一行對 null 取 <code>.innerHTML</code> 才爆錯。所以看到「reading 'innerHTML' of null」，先回頭檢查 id 拼字，以及 <code>&lt;script&gt;</code> 是否放在 <code>&lt;div&gt;</code> 後面。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>HTML 有 <code>&lt;h1 id="title"&gt;</code>，用 JS 拿到它：<br><code>const t = document.<span class="blank">&nbsp;</span>(<span class="blank">&nbsp;</span>);</code></li>
+<li><code>getElementById("#wall")</code> 會回傳 <span class="blank">&nbsp;</span>，因為 <span class="blank">&nbsp;</span>。</li>
+</ol>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="t5" class="syn">
+<div class="step-no">語法 5</div>
+<h2><code>innerHTML +=</code> 與 <code>innerHTML =</code></h2>
+<p class="lead"><code>innerHTML</code> 是盒子裡面的 HTML 文字。<code>+=</code> 是「接在後面」，<code>=</code> 是「整個換掉」。跟字串的 <code>+=</code> 完全一樣。</p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++（std::string）</th><th>JavaScript</th></tr>
+<tr><td><pre>html += card;   // 接在後面</pre></td><td><pre>wall.innerHTML += card;</pre></td></tr>
+<tr><td><pre>html = card;    // 覆蓋</pre></td><td><pre>wall.innerHTML = card;</pre></td></tr>
+<tr><td><pre>html.clear();   // 清空</pre></td><td><pre>wall.innerHTML = "";</pre></td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正</span>
+<div class="bad"><span class="tag">錯誤：只剩最後一張</span>
+<pre>for (const toy of toys) {
+  const card = `&lt;div class="card"&gt;${toy.name}&lt;/div&gt;`;
+  wall.innerHTML = card;     // 每一圈都把上一張蓋掉
+}</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>for (const toy of toys) {
+  const card = `&lt;div class="card"&gt;${toy.name}&lt;/div&gt;`;
+  wall.innerHTML += card;    // 一張一張接上去
+}</pre>
+<span class="why">下週做篩選時會反過來用：先 <code>wall.innerHTML = ""</code> 清空，再用 <code>+=</code> 放入篩選後的卡片。不清空的話，每篩一次卡片就多一倍。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>toys 有 3 隻，迴圈裡用 <code>=</code>，畫面上會有 <span class="blank">&nbsp;</span> 張卡片，是第 <span class="blank">&nbsp;</span> 隻。</li>
+<li>要先清空盒子：<code>wall.innerHTML <span class="blank">&nbsp;</span> <span class="blank">&nbsp;</span>;</code></li>
+<li>已顯示 3 張，再跑一次同樣用 <code>+=</code> 的迴圈（沒清空），畫面上會有 <span class="blank">&nbsp;</span> 張。</li>
+</ol>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="t6" class="syn">
+<div class="step-no">語法 6</div>
+<h2>區塊作用域：card 為什麼在迴圈外不能用</h2>
+<p class="lead">用 <code>const</code> 或 <code>let</code> 宣告的變數，只活在<b>宣告它的那對 <code>{ }</code></b> 裡面。迴圈的 <code>{ }</code> 每跑一圈就重新建立一個 card，跑完就消失。</p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>for (auto&amp; t : v) {
+  string card = t.name;
+}
+cout &lt;&lt; card;   // 編譯錯誤：
+                // 'card' was not declared</pre></td>
+<td><pre>for (const toy of toys) {
+  const card = toy.name;
+}
+console.log(card);
+// ReferenceError: card is not defined</pre></td></tr>
+<tr><td colspan="2">規則和 C++ 一模一樣。差別只在 C++ <b>編譯時</b>就擋下來，JavaScript 要到<b>執行到那一行</b>才報錯，所以要看 Console。</td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正（你這週遇到的）</span>
+<div class="bad"><span class="tag">錯誤</span>
+<pre>for (const toy of toys) {
+  const card = `&lt;div class="card"&gt;${toy.name}&lt;/div&gt;`;
+}
+wall.innerHTML += card;   // ReferenceError: card is not defined</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>for (const toy of toys) {
+  const card = `&lt;div class="card"&gt;${toy.name}&lt;/div&gt;`;
+  wall.innerHTML += card;   // 放回 { } 裡，card 還活著
+}</pre>
+<span class="why">就算 card 能活到外面，也只會剩最後一圈那張。「每一張都要放進去」這件事本來就該在迴圈裡做。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>下面哪幾行會出錯？<span class="blank">&nbsp;</span>
+<pre>1  const a = 1;
+2  for (const toy of toys) {
+3    const b = 2;
+4    console.log(a, b);
+5  }
+6  console.log(a);
+7  console.log(b);</pre></li>
+<li>看到 <code>xxx is not defined</code>，第一個要懷疑的是：變數在 <span class="blank">&nbsp;</span> 的外面被使用，或是 <span class="blank">&nbsp;</span>。</li>
+</ol>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="t7" class="syn">
+<div class="step-no">語法 7</div>
+<h2><code>const</code>：宣告一次，之後直接用名字</h2>
+<p class="lead"><code>const 名字 = 值</code> 是「<b>建立</b>」一個變數，整個範圍內只寫一次。之後要用它，直接寫名字就好，不要再加 <code>const</code>。</p>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++</th><th>JavaScript</th></tr>
+<tr><td><pre>Box* wall = findBox("wall");  // 宣告
+wall-&gt;html += card;           // 使用：不寫型別</pre></td>
+<td><pre>const wall = document.getElementById("wall");  // 宣告
+wall.innerHTML += card;                         // 使用</pre></td></tr>
+<tr><td><pre>Box* wall-&gt;html += card;   // 語法錯誤</pre></td>
+<td><pre>const wall.innerHTML += card;   // 語法錯誤</pre></td></tr>
+</table>
+<p class="why">把 <code>const</code> 想成 C++ 的型別名稱：只在宣告那一行出現。</p>
+
+<span class="label lb">B. 錯誤 → 修正（你這週遇到的）</span>
+<div class="bad"><span class="tag">錯誤：在使用的地方才寫 const</span>
+<pre>for (const toy of toys) {
+  const card = `……`;
+  const wall.innerHTML += card;   // SyntaxError: Unexpected token '.'
+}</pre></div>
+<div class="good"><span class="tag">修正：先在迴圈外宣告一次，迴圈裡直接用</span>
+<pre>const wall = document.getElementById("wall");   // 宣告：只找一次盒子
+
+for (const toy of toys) {
+  const card = `……`;
+  wall.innerHTML += card;                       // 使用：不加 const
+}</pre>
+<span class="why">為什麼 wall 放迴圈外、card 放迴圈裡？wall 是同一個盒子，找一次就夠；card 每一圈內容不同，所以每圈重新建立。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>補上缺的部分：<br><code><span class="blank">&nbsp;</span> total = 0;</code><br><code>for (const toy of toys) { total <span class="blank">&nbsp;</span> toy.price; }</code><br>（提示：total 會被改，所以宣告用哪個？）</li>
+<li><code>const a = 1;</code> 之後再寫 <code>const a = 2;</code> 會發生什麼？<span class="blank">&nbsp;</span></li>
+<li><code>const wall = …;</code> 之後 <code>wall.innerHTML += …</code> 可以嗎？<span class="blank">&nbsp;</span>（想想：改的是 wall 本身，還是 wall 裡面的東西？）</li>
+</ol>
+</section>
+
+
+<!-- ============ 8 ============ -->
+<section id="t8" class="syn">
+<div class="step-no">語法 8</div>
+<h2>CSS 規則長相與選擇器：<code>.card</code> 和 <code>#wall</code></h2>
+<p class="lead">CSS 是和 JavaScript <b>不同的語言</b>，寫在 <code>style.css</code>，靠 HTML <code>&lt;head&gt;</code> 裡的 <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> 載入。它只做一件事：<b>選中元素，然後設定外觀</b>。</p>
+
+<table>
+<tr><th style="width:42%">長相</th><th>各部分</th></tr>
+<tr><td><pre>.card {
+  border: 1px solid #ccc;
+  padding: 16px;
+}</pre></td>
+<td><code>.card</code>：選擇器（要套用到誰）<br>
+<code>{ }</code>：這組設定的範圍<br>
+<code>border</code>：屬性名稱，後面接冒號 <code>:</code><br>
+<code>1px solid #ccc</code>：值，最後用分號 <code>;</code> 結束</td></tr>
+</table>
+<table>
+<tr><th style="width:22%">選擇器</th><th style="width:38%">選中誰</th><th>對應的 HTML</th></tr>
+<tr><td><code>.card</code></td><td>所有 class 是 card 的元素（可以很多個）</td><td><code>&lt;div class="card"&gt;</code></td></tr>
+<tr><td><code>#wall</code></td><td>id 是 wall 的那一個元素（全頁唯一）</td><td><code>&lt;div id="wall"&gt;</code></td></tr>
+<tr><td><code>h1</code></td><td>所有 h1 標籤</td><td><code>&lt;h1&gt;</code></td></tr>
+</table>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++ 的想法</th><th>CSS</th></tr>
+<tr><td><pre>for (auto&amp; e : elements)
+  if (e.cls == "card") {
+    e.padding = 16;
+  }</pre></td>
+<td><pre>.card {
+  padding: 16px;
+}</pre>選擇器就是那個 if 條件，瀏覽器會自動幫你「對每一個符合的元素」套用。</td></tr>
+<tr><td><code>// 單行註解</code></td><td>CSS <b>沒有</b> <code>//</code>，只能用 <code>/* 註解 */</code></td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正（你這週遇到的）</span>
+<div class="bad"><span class="tag">錯誤：id 用了點</span>
+<pre>/* HTML 是 &lt;div id="wall"&gt; */
+.wall { display: flex; }   /* 沒有任何效果，也不會報錯 */</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>#wall { display: flex; }</pre>
+<span class="why">原因：<code>.wall</code> 找的是 <code>class="wall"</code>，頁面上沒有這種元素，所以什麼都沒選中。CSS 寫錯<b>不會出紅字</b>，要用 F12 的 Elements 分頁點元素，看右邊 Styles 有沒有出現你的規則。</span></div>
+<div class="bad"><span class="tag">錯誤：少了分號</span>
+<pre>.card {
+  border: 1px solid #ccc
+  padding: 16px;          /* 這兩行一起失效 */
+}</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>  border: 1px solid #ccc;</pre>
+<span class="why">少了分號，瀏覽器會把兩行看成一個看不懂的值，整段丟掉。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>HTML 是 <code>&lt;p class="price"&gt;</code>，CSS 要寫 <code><span class="blank">&nbsp;</span>price { color: red; }</code></li>
+<li>HTML 是 <code>&lt;h1 id="title"&gt;</code>，CSS 要寫 <code><span class="blank">&nbsp;</span>title { … }</code></li>
+<li>JS 的 <code>getElementById("wall")</code> 對應到 CSS 的選擇器是 <span class="blank">&nbsp;</span>。</li>
+<li>CSS 的註解寫法是 <span class="blank">&nbsp;</span>。</li>
+</ol>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="t9" class="syn">
+<div class="step-no">語法 9</div>
+<h2>盒子模型與 flex 排版</h2>
+<p class="lead">每個元素都是一個盒子：內容外面依序包著 <b>padding（內距）→ border（邊框）→ margin（外距）</b>。flex 是讓「盒子裡的小盒子」橫向排列的開關。</p>
+
+<table>
+<tr><th style="width:42%">長相</th><th>各部分</th></tr>
+<tr><td><div style="border:1px dashed #c8102e;padding:5px;font-size:8pt;text-align:center;color:#c8102e">margin（外距）
+<div style="border:2px solid #333;padding:5px;color:#333">border（邊框）
+<div style="background:#eaf6ec;padding:6px;color:#2e7d32">padding（內距）
+<div style="background:#fff;border:1px solid #ccc;padding:3px;color:#1d1d1f">內容</div></div></div></div></td>
+<td><code>padding: 16px;</code>：文字和框線之間的空間<br>
+<code>border: 1px solid #ccc;</code>：寬度、線條樣式、顏色<br>
+<code>margin: 8px;</code>：框線外面，和別人保持的距離<br>
+數字後面<b>一定要加單位</b> <code>px</code>（0 例外）</td></tr>
+<tr><td><pre>#wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}</pre></td>
+<td><code>display: flex</code>：裡面的小孩改成橫排<br>
+<code>flex-wrap: wrap</code>：排不下就換行<br>
+<code>gap: 16px</code>：小孩之間的間距</td></tr>
+</table>
+
+<span class="label la">A. C++ 對照</span>
+<table>
+<tr><th style="width:50%">C++ 的想法</th><th>CSS</th></tr>
+<tr><td><pre>struct Box {
+  int padding, border, margin;
+};
+// 實際占的寬度：
+// content + 2*(padding+border+margin)</pre></td>
+<td><pre>.card {
+  padding: 16px;
+  border: 1px solid #ccc;
+  margin: 8px;
+}</pre>和 struct 欄位一樣，是同一個盒子的三個屬性。</td></tr>
+</table>
+
+<span class="label lb">B. 錯誤 → 修正（你這週遇到的）</span>
+<div class="bad"><span class="tag">錯誤：改了 padding 卻看不出差別</span>
+<pre>.card { padding: 1px; }</pre></div>
+<div class="good"><span class="tag">修正：先讓盒子看得見，再用夠大的數字</span>
+<pre>.card {
+  border: 1px solid #ccc;   /* 有框線，才看得出內距 */
+  padding: 16px;
+}</pre>
+<span class="why">原因：沒有框線或背景色時，盒子邊界是透明的，內距再大也看不出來；1px 本來就幾乎看不見。學 CSS 時可以先加 <code>border</code> 或 <code>background</code> 當「照明」。</span></div>
+<div class="bad"><span class="tag">錯誤：flex 寫在卡片上</span>
+<pre>.card { display: flex; }   /* 卡片還是一張一列 */</pre></div>
+<div class="good"><span class="tag">修正</span>
+<pre>#wall { display: flex; flex-wrap: wrap; gap: 16px; }</pre>
+<span class="why">原因：flex 管的是「我的小孩怎麼排」。要讓卡片橫排，就要寫在裝卡片的那個盒子（wall）上。寫在 .card 上，排的是卡片裡面的文字。</span></div>
+
+<span class="label lc">C. 填空練習</span>
+<ol class="q">
+<li>讓卡片文字離框線 12px：<code>padding: <span class="blank">&nbsp;</span>;</code></li>
+<li>卡片和卡片之間的距離是 <span class="blank">&nbsp;</span>（padding／margin），因為它在框線的 <span class="blank">&nbsp;</span>。</li>
+<li><code>padding: 16;</code> 有效嗎？<span class="blank">&nbsp;</span></li>
+<li>要讓 #wall 裡的卡片橫排、自動換行，至少要寫哪兩行？<span class="blank">&nbsp;</span></li>
+</ol>
+</section>
+
+<!-- ============ 答案 ============ -->
+<section id="answers" class="syn">
+<div class="step-no">答案</div>
+<h2>填空答案與說明</h2>
+<p class="lead">每題先自己寫完再點開。</p>
+
+<details><summary>1. 字串樣板</summary><div>
+<ol><li><code>console.log(`${toy.name} 是 ${toy.series}`);</code>：開頭結尾都是反引號，系列要用 <code>${toy.series}</code>。</li>
+<li><code>共有 4 隻</code>：<code>${}</code> 裡會先算出 n + 1。</li>
+<li>可以。反引號字串可以跨多行，寫卡片 HTML 時很方便。</li></ol>
+</div></details>
+<details><summary>2. 錢字號</summary><div>
+<ol><li><code>`US$${price}`</code></li>
+<li><code>$5 + 2</code>：第一個 <code>$</code> 後面不是 <code>{</code>，照印；<code>${2}</code> 換成 2。</li>
+<li><code>`\${name}`</code>：用反斜線讓 <code>$</code> 失去特殊意義。</li></ol>
+</div></details>
+<details><summary>3. for...of</summary><div>
+<ol><li><code>for (const toy of toys) { console.log(toy.price); }</code></li>
+<li><code>"0"</code> 和 <code>"1"</code>（索引，而且是字串）。這就是陣列不要用 in 的原因。</li></ol>
+</div></details>
+<details><summary>4. getElementById</summary><div>
+<ol><li><code>document.getElementById("title")</code></li>
+<li><code>null</code>，因為 getElementById 只吃 id 名字本身，不需要 CSS 選擇器的 <code>#</code>。（<code>document.querySelector("#wall")</code> 才要加 #，之後會學到。）</li></ol>
+</div></details>
+<details><summary>5. innerHTML</summary><div>
+<ol><li>1 張，是第 3 隻（最後一隻）。</li>
+<li><code>wall.innerHTML = "";</code></li>
+<li>6 張：舊的 3 張還在，又接了 3 張。</li></ol>
+</div></details>
+<details><summary>6. 作用域</summary><div>
+<ol><li>只有第 7 行。b 在迴圈的 <code>{ }</code> 裡宣告，出了第 5 行就消失。a 在最外層宣告，迴圈裡外都能用（第 4、6 行都沒問題）。</li>
+<li>變數在宣告它的 <code>{ }</code> 外面被使用，或是根本沒宣告／拼錯字。</li></ol>
+</div></details>
+<details><summary>7. const</summary><div>
+<ol><li><code>let total = 0;</code> 與 <code>total += toy.price;</code>：total 每圈都會被改，所以要用 let。</li>
+<li>SyntaxError：<code>Identifier 'a' has already been declared</code>。同一個範圍不能宣告兩次同名變數。</li>
+<li>可以。<code>const</code> 只禁止「wall 改指向別的東西」（<code>wall = …</code>），不禁止改 wall 裡面的內容。就像 C++ 的 <code>Box* const wall</code>：指標不能換，但能改它指的物件。</li></ol>
+</div></details>
+<details><summary>8. CSS 選擇器</summary><div>
+<ol><li><code>.price</code></li>
+<li><code>#title</code></li>
+<li><code>#wall</code></li>
+<li><code>/* 註解 */</code>（CSS 沒有 <code>//</code>）</li></ol>
+</div></details>
+<details><summary>9. 盒子模型與 flex</summary><div>
+<ol><li><code>padding: 12px;</code></li>
+<li>margin，因為它在框線的外面。（用 flex 時也可以改用 #wall 的 <code>gap</code>。）</li>
+<li>無效。除了 0 以外，長度一定要有單位，瀏覽器會直接忽略這一行。</li>
+<li><code>display: flex;</code> 和 <code>flex-wrap: wrap;</code>，寫在 <code>#wall</code> 上。</li></ol>
+</div></details>
+</section>
+
+</main>
+
+<footer>TF COLLECTION · LEARNING HANDOUT · WEEK 01 · 難語法解析 ・ <a href="week-01-syntax.pdf">PDF 版</a></footer>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 週｜函式、篩選與事件：會動的卡片牆 — TF Collection 講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">TF <b>/</b> Collection</a>
+    <nav class="topnav">
+      <a href="#s1">1 函式</a>
+      <a href="#s2">2 擴充資料</a>
+      <a href="#s3">3 filter</a>
+      <a href="#s4">4 輸入元件</a>
+      <a href="#s5">5 事件</a>
+      <a href="#s6">6 合併條件</a>
+      <a href="#s7">7 CSS</a>
+      <a href="#cheat">語法對照</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow">Week 02 · JavaScript</div>
+  <h1>函式、篩選與事件：會動的卡片牆</h1>
+  <p>上週卡片是「打開網頁就畫好、之後不會變」。這週加上搜尋框和系列選單，你一打字、一選系列，卡片牆就即時只剩符合的收藏。</p>
+  <div class="rule"></div>
+</div>
+
+<main>
+
+<!-- ========== 開始之前 ========== -->
+<section id="what">
+  <div class="step-no">開始之前</div>
+  <h2>這週的目標與做法</h2>
+  <p class="lead">這週結束時，頁面上方有一個搜尋框和一個系列下拉選單。輸入「prime」只剩名字有 prime 的收藏；選「Masterpiece」只剩那個系列；兩個可以一起用。</p>
+
+  <h3>整體流程</h3>
+  <div class="flow">
+    <div><small>使用者</small><b>打字／選系列</b><br><span style="color:#666;font-size:14px">HTML 輸入元件</span></div>
+    <div class="arrow">→</div>
+    <div><small>事件</small><b>通知 JS</b><br><span style="color:#666;font-size:14px">addEventListener</span></div>
+    <div class="arrow">→</div>
+    <div><small>篩選</small><b>挑出符合的</b><br><span style="color:#666;font-size:14px">filter</span></div>
+    <div class="arrow">→</div>
+    <div><small>重畫</small><b>卡片牆</b><br><span style="color:#666;font-size:14px">renderCards</span></div>
+  </div>
+
+  <h3>這週會遇到的新語法</h3>
+  <table>
+    <thead><tr><th>語法</th><th>用途</th><th>在哪一步</th></tr></thead>
+    <tbody>
+      <tr><td><code>function 名字(參數) { }</code></td><td>把一段程式包起來，重複使用</td><td>步驟 1</td></tr>
+      <tr><td><code>陣列.filter(條件)</code></td><td>從陣列挑出符合條件的，做成新陣列</td><td>步驟 3</td></tr>
+      <tr><td><code>(參數) =&gt; 結果</code></td><td>箭頭函式：寫在別人括號裡的小函式</td><td>步驟 3</td></tr>
+      <tr><td><code>字串.includes()</code>、<code>.toLowerCase()</code></td><td>「有沒有包含」、「轉小寫」</td><td>步驟 3</td></tr>
+      <tr><td><code>&lt;input&gt;</code>、<code>&lt;select&gt;</code></td><td>讓使用者輸入的 HTML 元件</td><td>步驟 4</td></tr>
+      <tr><td><code>元素.addEventListener(事件, 函式)</code></td><td>「發生某件事時，執行這個函式」</td><td>步驟 5</td></tr>
+      <tr><td><code>&amp;&amp;</code>、<code>if</code></td><td>兩個條件都要成立；找不到時顯示提示</td><td>步驟 6</td></tr>
+      <tr><td><code>:hover</code>、<code>transition</code></td><td>CSS：滑鼠移上去時的樣子、動畫過渡</td><td>步驟 7</td></tr>
+    </tbody>
+  </table>
+  <p>每個新語法第一次出現時，都會有一個 <b>「語法長相」</b> 方塊：上面是骨架，<span style="background:#111214;color:#ffcf6b;padding:1px 6px">黃色字</span>是你要換成自己內容的部分，下面的表逐一解釋每個零件。</p>
+
+  <div class="warn">
+    <strong>學習方式提醒：</strong>和上週一樣，程式由<b>你自己寫</b>。講義給觀念、語法長相和提示，答案藏在「卡住時再看」裡。每完成一步就存檔，確認畫面沒壞再往下。
+  </div>
+</section>
+
+<!-- ========== 步驟 1 ========== -->
+<section id="s1">
+  <div class="step-no">步驟 1</div>
+  <h2>把「畫卡片」包成函式</h2>
+  <p class="lead">篩選之後要「重新畫一次卡片」，而且搜尋框和選單都會需要它。同一段程式要在好幾個地方用，就把它包成函式。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：函式宣告</div>
+<pre>function <span class="ph">函式名字</span>(<span class="ph">參數</span>) {
+  <span class="ph">要做的事</span>
+}
+
+<span class="ph">函式名字</span>(<span class="ph">要傳進去的值</span>);   <span class="c">// 呼叫</span></pre>
+    <table>
+      <thead><tr><th>零件</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>function</code></td><td>關鍵字，宣告「這是一個函式」</td></tr>
+        <tr><td>函式名字</td><td>自己取，習慣用動詞開頭，例如 <code>renderCards</code></td></tr>
+        <tr><td><code>( 參數 )</code></td><td>呼叫時傳進來的值，在函式裡當變數用。不用寫型別</td></tr>
+        <tr><td><code>{ }</code></td><td>函式本體。裡面宣告的變數，出了 <code>}</code> 就不存在（和上週的 card 一樣）</td></tr>
+        <tr><td><code>return 值;</code></td><td>（可省略）把結果交回給呼叫的人</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>和 C++ 對照</h3>
+  <table>
+    <thead><tr><th>C++</th><th>JavaScript</th></tr></thead>
+    <tbody>
+      <tr><td><code>void renderCards(const vector&lt;Toy&gt;&amp; list) { … }</code></td><td><code>function renderCards(list) { … }</code></td></tr>
+      <tr><td><code>int add(int a, int b) { return a + b; }</code></td><td><code>function add(a, b) { return a + b; }</code></td></tr>
+    </tbody>
+  </table>
+  <p>差別只有兩個：開頭寫 <code>function</code> 而不是回傳型別，參數不寫型別。</p>
+
+  <h3>為什麼要先清空</h3>
+  <p>上週卡片只畫一次。現在每次篩選都要重畫，如果不先清空，舊卡片會留著，新卡片接在後面，越疊越多。所以函式一開始要先 <code>wall.innerHTML = "";</code>，再用 <code>+=</code> 一張張放進去。</p>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>寫一個函式 <code>renderCards(list)</code>：先清空 wall，再用 <code>for...of</code> 把 <b>list</b>（不是 toys）裡的每一隻畫成卡片。</li>
+      <li>在檔案最下面呼叫 <code>renderCards(toys);</code>，畫面應該和上週一模一樣。</li>
+      <li>在 Console 打 <code>renderCards([toys[0]])</code>，畫面應該只剩第一隻。這就證明函式能畫「任何一串」收藏。</li>
+    </ol>
+    <details><summary>卡住時再看：骨架提示</summary><div>
+      <p>函式裡的迴圈改成 <code>for (const toy of list)</code>。<code>const wall = document.getElementById("wall");</code> 可以留在函式外面（最上方），因為盒子只需要找一次。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 2 ========== -->
+<section id="s2">
+  <div class="step-no">步驟 2</div>
+  <h2>擴充收藏資料</h2>
+  <p class="lead">只有 3 隻很難看出篩選有沒有效。先把資料加到至少 10 隻，有時間就把 40 多隻都補上。</p>
+
+  <h3>資料要統一</h3>
+  <p>篩選是用「字完全一樣」來比對，所以同一個系列的寫法必須一致：</p>
+  <table>
+    <thead><tr><th>不好</th><th>好</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td><code>"Masterpiece"</code>、<code>"MP"</code>、<code>"masterpiece "</code></td><td>全部寫 <code>"Masterpiece"</code></td><td>三種寫法會被當成三個不同系列，結尾空白也算不同</td></tr>
+      <tr><td><code>price: "3200"</code></td><td><code>price: 3200</code></td><td>數字不要加引號，之後統計總花費才能直接相加</td></tr>
+    </tbody>
+  </table>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：一筆物件（複習）</div>
+<pre>{ <span class="ph">欄位名</span>: <span class="ph">值</span>, <span class="ph">欄位名</span>: <span class="ph">值</span> },   <span class="c">// ← 每一筆之間要有逗號</span></pre>
+    <table>
+      <tbody>
+        <tr><td>文字值</td><td>用引號包：<code>"Megatron"</code></td></tr>
+        <tr><td>數字值</td><td>不加引號：<code>1800</code></td></tr>
+        <tr><td>最後一筆後面的逗號</td><td>可有可無。JavaScript 允許，加上的話之後新增資料比較不會忘記</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>把 toys 擴充到至少 10 隻，至少包含 3 個不同系列。</li>
+      <li>存檔後確認卡片數量正確。Console 打 <code>toys.length</code> 對一下。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 步驟 3 ========== -->
+<section id="s3">
+  <div class="step-no">步驟 3</div>
+  <h2>用 <code>filter</code> 挑出符合的收藏</h2>
+  <p class="lead"><code>filter</code> 會對陣列的每一筆問同一個問題，回答 <code>true</code> 的留下來，做成一個<b>新陣列</b>。原本的 toys 不會被改。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：filter ＋ 箭頭函式</div>
+<pre>const <span class="ph">結果</span> = <span class="ph">陣列</span>.filter(<span class="ph">每一筆的名字</span> =&gt; <span class="ph">條件</span>);
+
+<span class="c">// 例：只留下 Masterpiece 系列</span>
+const mp = toys.filter(toy =&gt; toy.series === "Masterpiece");</pre>
+    <table>
+      <thead><tr><th>零件</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>toys.filter( … )</code></td><td>對 toys 的每一筆執行括號裡的函式</td></tr>
+        <tr><td><code>toy</code></td><td>「目前這一筆」的名字，自己取，和 <code>for (const toy of toys)</code> 的 toy 一樣</td></tr>
+        <tr><td><code>=&gt;</code></td><td>箭頭，唸作「得到」。左邊是參數，右邊是要回傳的結果</td></tr>
+        <tr><td><code>toy.series === "Masterpiece"</code></td><td>條件。結果是 true 就留下，false 就丟掉</td></tr>
+        <tr><td>回傳值</td><td>一個新陣列，可能是空的 <code>[]</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>箭頭函式是什麼</h3>
+  <p>它就是一個沒有名字、寫得很短的函式。下面三種寫法意思完全一樣：</p>
+<pre><span class="c">// 1. 一般函式</span>
+function isMP(toy) { return toy.series === "Masterpiece"; }
+toys.filter(isMP);
+
+<span class="c">// 2. 箭頭函式（完整）</span>
+toys.filter((toy) =&gt; { return toy.series === "Masterpiece"; });
+
+<span class="c">// 3. 箭頭函式（簡寫：只有一個參數可省括號，只有一行可省 { } 和 return）</span>
+toys.filter(toy =&gt; toy.series === "Masterpiece");</pre>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：箭頭函式</div>
+<pre>(<span class="ph">參數</span>) =&gt; { <span class="ph">多行程式</span>; return <span class="ph">結果</span>; }   <span class="c">// 完整</span>
+<span class="ph">參數</span> =&gt; <span class="ph">結果</span>                              <span class="c">// 簡寫</span>
+() =&gt; { <span class="ph">要做的事</span> }                         <span class="c">// 沒有參數時括號不能省</span></pre>
+    <table>
+      <tbody>
+        <tr><td>C++ 對照</td><td>就是 lambda：<code>[](const Toy&amp; toy) { return toy.series == "Masterpiece"; }</code>，搭配 <code>std::copy_if</code> 的用法</td></tr>
+        <tr><td>注意</td><td>簡寫只在「一行就是結果」時能用。用了 <code>{ }</code> 就一定要寫 <code>return</code>，否則回傳 undefined，filter 會全部丟掉</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>文字搜尋要用的兩個字串方法</h3>
+  <div class="shape">
+    <div class="shape-h">語法長相：includes 與 toLowerCase</div>
+<pre><span class="ph">字串</span>.includes(<span class="ph">要找的字</span>)    <span class="c">// 有包含 → true，沒有 → false</span>
+<span class="ph">字串</span>.toLowerCase()           <span class="c">// 回傳全部轉小寫的新字串</span>
+
+"Optimus Prime".includes("Prime")                     <span class="c">// true</span>
+"Optimus Prime".includes("prime")                     <span class="c">// false：大小寫不同</span>
+"Optimus Prime".toLowerCase().includes("prime")      <span class="c">// true</span></pre>
+    <table>
+      <tbody>
+        <tr><td>為什麼要轉小寫</td><td>使用者打 prime、Prime、PRIME 都應該找得到。把「名字」和「使用者打的字」<b>都</b>轉小寫再比</td></tr>
+        <tr><td>串起來用</td><td><code>a.toLowerCase().includes(b)</code>：先做左邊，結果再接著做右邊，就像 C++ 的 <code>obj.f().g()</code></td></tr>
+        <tr><td><code>""</code> 空字串</td><td><code>"任何字".includes("")</code> 一定是 true。所以搜尋框空白時，自然會全部顯示</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="task">
+    <h4>現在換你（先在 Console 練習，不用改檔案）</h4>
+    <ol>
+      <li>在 Console 打一行 filter，找出你某個系列的所有收藏，再把結果丟給 <code>renderCards( … )</code>，看畫面是否只剩那個系列。</li>
+      <li>寫一行 filter，找出價格超過 2000 的收藏。</li>
+      <li>寫一行 filter，找出名字含有 <code>"prime"</code>（不分大小寫）的收藏。</li>
+    </ol>
+    <details><summary>卡住時再看：提示</summary><div>
+      <p>第 2 題的條件是 <code>toy.price &gt; 2000</code>。第 3 題的條件是「名字轉小寫之後 includes "prime"」。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 4 ========== -->
+<section id="s4">
+  <div class="step-no">步驟 4</div>
+  <h2>加上搜尋框和系列選單（HTML）</h2>
+  <p class="lead">先把輸入元件放到畫面上，這一步還不用寫 JavaScript。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：文字輸入框</div>
+<pre>&lt;input id="<span class="ph">名字</span>" type="search" placeholder="<span class="ph">灰色提示字</span>"&gt;</pre>
+    <table>
+      <tbody>
+        <tr><td><code>&lt;input&gt;</code></td><td>只有開始標籤，<b>沒有</b> <code>&lt;/input&gt;</code></td></tr>
+        <tr><td><code>id</code></td><td>讓 JS 用 getElementById 找到它</td></tr>
+        <tr><td><code>type="search"</code></td><td>搜尋用的文字框，右邊會有清除的 ×</td></tr>
+        <tr><td><code>placeholder</code></td><td>還沒打字時顯示的灰字</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：下拉選單</div>
+<pre>&lt;select id="<span class="ph">名字</span>"&gt;
+  &lt;option value=""&gt;全部系列&lt;/option&gt;
+  &lt;option value="<span class="ph">程式拿到的值</span>"&gt;<span class="ph">畫面上顯示的字</span>&lt;/option&gt;
+&lt;/select&gt;</pre>
+    <table>
+      <tbody>
+        <tr><td><code>&lt;select&gt;</code></td><td>選單本身，裡面包好幾個 <code>&lt;option&gt;</code></td></tr>
+        <tr><td><code>value</code></td><td>選中這一項時，JS 拿到的值。要和資料裡的 series <b>一字不差</b></td></tr>
+        <tr><td><code>value=""</code></td><td>空字串代表「不篩選系列」，放在第一項當預設</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>在 <code>index.html</code> 的 <code>&lt;h1&gt;</code> 和 <code>&lt;div id="wall"&gt;</code> 之間，加一個 <code>&lt;div id="controls"&gt;</code>，裡面放搜尋框（id="search"）和系列選單（id="series"）。</li>
+      <li>選單的選項放你資料裡真的有的系列，加上第一項「全部系列」。</li>
+      <li>存檔看畫面：能打字、能選，但卡片還不會變。這是正常的。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 步驟 5 ========== -->
+<section id="s5">
+  <div class="step-no">步驟 5</div>
+  <h2>事件：使用者一動，就通知 JavaScript</h2>
+  <p class="lead">網頁不會自己知道使用者打了字。要先跟元素說：「如果發生某件事，就執行這個函式」。這就是事件監聽。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：addEventListener</div>
+<pre><span class="ph">元素</span>.addEventListener("<span class="ph">事件名稱</span>", () =&gt; {
+  <span class="ph">事件發生時要做的事</span>
+});
+
+<span class="c">// 例：搜尋框每次內容改變，就印出目前內容</span>
+const search = document.getElementById("search");
+search.addEventListener("input", () =&gt; {
+  console.log(search.value);
+});</pre>
+    <table>
+      <thead><tr><th>零件</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>search</code></td><td>要監聽的元素，先用 getElementById 拿到</td></tr>
+        <tr><td><code>"input"</code></td><td>事件名稱，字串。輸入框每打（或刪）一個字就觸發</td></tr>
+        <tr><td><code>"change"</code></td><td>選單用這個：選了不同項目時觸發</td></tr>
+        <tr><td><code>() =&gt; { … }</code></td><td>步驟 3 學的箭頭函式。這裡是「交給瀏覽器、等事件發生時才執行」</td></tr>
+        <tr><td><code>search.value</code></td><td>輸入框目前的文字。選單的 <code>.value</code> 則是選中那一項的 value</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>和 C++ 對照</h3>
+  <p>就像把一個 callback（函式指標或 <code>std::function</code>）註冊給某個系統，系統在事件發生時回頭呼叫它。你的函式不是「現在」執行，是「之後每次事件發生時」執行。</p>
+
+  <div class="warn">
+    <strong>常見坑：</strong>第二個參數是要<b>交出函式本身</b>，不是呼叫它。<code>addEventListener("input", applyFilters)</code> 是對的；<code>addEventListener("input", applyFilters())</code> 會在設定的當下就執行一次，然後把它的回傳值（undefined）交出去，之後打字就沒反應了。
+  </div>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>幫搜尋框加 <code>"input"</code> 事件，先只用 <code>console.log(search.value)</code>，確認打字時 Console 會跟著印。</li>
+      <li>幫選單加 <code>"change"</code> 事件，同樣先 console.log 選到的值。</li>
+      <li>確認都會印之後，把搜尋框的事件改成：用 filter 挑出名字含有輸入文字的收藏，再 renderCards。</li>
+    </ol>
+    <details><summary>卡住時再看：打字沒反應</summary><div>
+      <ul>
+        <li>Console 有沒有紅字？最常見是 getElementById 的名字和 HTML 的 id 不同，得到 null。</li>
+        <li>事件名稱拼錯（例如 <code>"onInput"</code>、<code>"Input"</code>）不會報錯，只是永遠不觸發。要全小寫 <code>"input"</code>。</li>
+        <li><code>&lt;script&gt;</code> 是否還在 body 最後面。</li>
+      </ul>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 6 ========== -->
+<section id="s6">
+  <div class="step-no">步驟 6</div>
+  <h2>兩個條件一起用：applyFilters</h2>
+  <p class="lead">現在搜尋和選單各做各的：選了系列再打字，系列條件就不見了。解法是寫一個函式，每次<b>同時</b>讀兩個輸入元件，一起篩選。兩個事件都呼叫它。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：兩個條件都要成立</div>
+<pre><span class="ph">條件 A</span> &amp;&amp; <span class="ph">條件 B</span>      <span class="c">// 和 C++ 一樣：兩個都 true 才是 true</span>
+<span class="ph">條件 A</span> || <span class="ph">條件 B</span>      <span class="c">// 其中一個 true 就是 true</span></pre>
+    <table>
+      <tbody>
+        <tr><td>系列條件的小技巧</td><td>選「全部系列」時 value 是 <code>""</code>，這時要讓每一隻都通過：<br><code>seriesValue === "" || toy.series === seriesValue</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：if 判斷（和 C++ 相同）</div>
+<pre>if (<span class="ph">條件</span>) {
+  <span class="ph">成立時</span>
+} else {
+  <span class="ph">不成立時</span>
+}</pre>
+    <table>
+      <tbody>
+        <tr><td>這週用在哪</td><td>篩選結果是空陣列時（<code>list.length === 0</code>），在 wall 裡顯示「找不到符合的收藏」，而不是一片空白</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>整體思路</h3>
+<pre>function applyFilters() {
+  1. 讀出搜尋框的文字（轉小寫）
+  2. 讀出選單的值
+  3. 用 filter 挑出「名字符合 &amp;&amp; 系列符合」的收藏
+  4. renderCards(挑出來的結果)
+}
+
+搜尋框的 input 事件 → applyFilters
+選單的 change 事件 → applyFilters</pre>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>依照上面的思路寫出 <code>applyFilters</code>，並讓兩個事件都呼叫它。</li>
+      <li>在 renderCards 裡加上：list 是空的時候，顯示一行「找不到符合的收藏」。</li>
+      <li>測試：選一個系列，再打一個只有別的系列才有的名字，應該要顯示「找不到」。</li>
+    </ol>
+    <details><summary>卡住時再看：filter 的條件</summary><div>
+      <p>條件有兩半，用 <code>&amp;&amp;</code> 接起來：左半是 <code>toy.name.toLowerCase().includes(keyword)</code>，右半是步驟 6 第一個方塊裡的系列小技巧。條件太長可以換成完整箭頭函式，先用兩個 const 各算一半，再 <code>return 兩個 &amp;&amp; 起來</code>。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ========== 步驟 7 ========== -->
+<section id="s7">
+  <div class="step-no">步驟 7</div>
+  <h2>CSS：輸入列和卡片的手感</h2>
+  <p class="lead">功能完成後，讓畫面好用一點：輸入元件排成一列，卡片在滑鼠移上去時有回饋。</p>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：虛擬類別 :hover</div>
+<pre><span class="ph">選擇器</span>:hover {
+  <span class="ph">滑鼠移上去時才套用的設定</span>
+}
+
+.card:hover {
+  border-color: #c8102e;
+}</pre>
+    <table>
+      <tbody>
+        <tr><td><code>:hover</code></td><td>冒號開頭，接在選擇器後面，<b>中間不能有空白</b>。<code>.card :hover</code>（有空白）意思完全不同，會變成「卡片裡面被 hover 的子元素」</td></tr>
+        <tr><td>只寫要改的</td><td>平常的樣子留在 <code>.card { }</code>，<code>.card:hover { }</code> 只寫「移上去時不一樣」的屬性</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="shape">
+    <div class="shape-h">語法長相：transition 動畫過渡</div>
+<pre>transition: <span class="ph">屬性名</span> <span class="ph">秒數</span>;
+
+.card {
+  transition: transform 0.2s;
+}
+.card:hover {
+  transform: translateY(-4px);    <span class="c">/* 往上浮 4px */</span>
+}</pre>
+    <table>
+      <tbody>
+        <tr><td>寫在哪</td><td>寫在<b>平常狀態</b>的 <code>.card</code> 上，移入、移出兩個方向都會有動畫</td></tr>
+        <tr><td><code>0.2s</code></td><td>秒數要有單位 <code>s</code>，0.15 到 0.3 秒手感最自然</td></tr>
+        <tr><td><code>transform</code></td><td>移動、放大、旋轉元素。<code>translateY(-4px)</code> 是往上 4px，負數往上</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="task">
+    <h4>現在換你</h4>
+    <ol>
+      <li>讓 <code>#controls</code> 用 flex 排成一列，元件之間有間距，和卡片牆之間也留空間。（上週的 flex、gap、margin 都用得上。）</li>
+      <li>幫搜尋框和選單加 padding 和字體大小，讓它好點、好打字。</li>
+      <li>幫 <code>.card</code> 加 <code>:hover</code> 效果和 <code>transition</code>。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 語法對照 ========== -->
+<section id="cheat">
+  <div class="step-no">背這張就夠</div>
+  <h2>這週新語法對照</h2>
+  <table>
+    <thead><tr><th>要做什麼</th><th>C++</th><th>JavaScript</th></tr></thead>
+    <tbody>
+      <tr><td>宣告函式</td><td><code>void f(int x) { }</code></td><td><code>function f(x) { }</code></td></tr>
+      <tr><td>小函式</td><td>lambda <code>[](auto t) { return …; }</code></td><td>箭頭函式 <code>t =&gt; …</code></td></tr>
+      <tr><td>挑出符合的</td><td><code>std::copy_if(…, pred)</code></td><td><code>arr.filter(t =&gt; 條件)</code></td></tr>
+      <tr><td>字串包含</td><td><code>s.find(x) != string::npos</code></td><td><code>s.includes(x)</code></td></tr>
+      <tr><td>轉小寫</td><td>自己寫迴圈 <code>tolower</code></td><td><code>s.toLowerCase()</code></td></tr>
+      <tr><td>且／或</td><td><code>&amp;&amp;</code>、<code>||</code></td><td><code>&amp;&amp;</code>、<code>||</code>（相同）</td></tr>
+      <tr><td>註冊 callback</td><td>傳函式指標／<code>std::function</code></td><td><code>el.addEventListener("input", f)</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>這週存檔</h3>
+<pre>git status
+git add src
+git commit -m "feat: add search and series filter"
+git push</pre>
+  <p>建議每完成一個步驟就 commit 一次，訊息寫那一步做了什麼。之後出問題可以很清楚地知道是哪一步改壞的。</p>
+</section>
+
+<!-- ========== 自我檢查 ========== -->
+<section id="quiz">
+  <div class="step-no">收尾</div>
+  <h2>自我檢查</h2>
+  <p class="lead">先自己想，再點開看答案。</p>
+
+  <details><summary>1. 為什麼要把畫卡片包成 renderCards(list)，而不是直接用 toys？</summary><div>
+    <p>因為要畫的東西會變：有時是全部，有時是篩選後的結果。用參數 list 接收「這次要畫哪些」，同一個函式就能畫任何一串收藏。</p>
+  </div></details>
+
+  <details><summary>2. filter 會改變原本的 toys 嗎？</summary><div>
+    <p>不會。它回傳一個新陣列。所以每次篩選都是從完整的 toys 重新挑，不會越篩越少。</p>
+  </div></details>
+
+  <details><summary>3. <code>addEventListener("input", applyFilters)</code> 和 <code>addEventListener("input", applyFilters())</code> 差在哪？</summary><div>
+    <p>前者把函式交給瀏覽器，等打字時才執行。後者是「現在就執行一次」，交出去的是回傳值 undefined，之後打字都沒反應。</p>
+  </div></details>
+
+  <details><summary>4. 為什麼名字和關鍵字都要 toLowerCase？</summary><div>
+    <p>includes 會分大小寫。兩邊都轉成小寫再比，使用者不管怎麼打都找得到。</p>
+  </div></details>
+
+  <details><summary>5. renderCards 一開始為什麼要 <code>wall.innerHTML = ""</code>？</summary><div>
+    <p>每次篩選都會重畫。不清空的話，舊卡片會留著，新的接在後面，卡片會越來越多。</p>
+  </div></details>
+
+  <div class="card">
+    <h4>本週完成標準</h4>
+    <ul class="checklist">
+      <li>收藏資料至少 10 隻、3 個系列，系列寫法統一</li>
+      <li>搜尋框打字即時篩選，不分大小寫</li>
+      <li>系列選單可單獨使用，也能和搜尋一起用</li>
+      <li>找不到時顯示提示文字</li>
+      <li>commit 並 <code>git push</code> 到 GitHub</li>
+      <li>完成 <code>notes/week-02.md</code> 的「講解測驗」：用自己的話說明從「打一個字」到「畫面改變」中間發生了哪些事</li>
+    </ul>
+  </div>
+
+  <h3>下週預告</h3>
+  <p>部署上線：用 GitHub Pages 把網站放到網路上，手機也能看。順便加上排序（依價格、依名稱），並把收藏資料補齊到 40 多隻。</p>
+</section>
+
+</main>
+
+<footer>
+  TF COLLECTION · LEARNING HANDOUT · WEEK 02
+</footer>
+
+</body>
+</html>
